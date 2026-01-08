@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shakwa/core/constance/colors.dart';
 import 'package:shakwa/core/network/remote/header_constance.dart';
+import 'package:shakwa/core/services/language_and_theme_cubit.dart';
 import 'package:shakwa/featuares/auth/login%20screen.dart';
 import 'package:shakwa/featuares/auth/otp_screen.dart';
 import 'package:shakwa/featuares/auth/register_screen.dart';
@@ -30,7 +31,7 @@ Future<void> main() async {
   String? token = await NotificationsManager().getToken();
   print("🔑 FCM Token = $token");
   HeaderConstance.fcmToken = token;
-  if(CacheHelper.getData(key: "isDarkMode") == null ) {
+  if (CacheHelper.getData(key: "isDarkMode") == null) {
     CacheHelper.saveData(key: "isDarkMode", value: false);
   }
   print(HeaderConstance.fcmToken);
@@ -65,20 +66,25 @@ class MyApp extends StatelessWidget {
         statusBarIconBrightness: Brightness.dark,
       ),
     );
-    return BlocProvider(
-      create: (context) => MainCubit(currentIndex: 0),
-      child: BlocBuilder<MainCubit, MainState>(
+    return MultiBlocProvider(
+      providers:[
+        BlocProvider(create: (context)=>LanguageAndThemeCubit()),
+      
+      BlocProvider(create: (context)=>MainCubit(currentIndex: 0))],
+      child: BlocBuilder<LanguageAndThemeCubit, LanguageAndThemeState>(
         builder: (context, state) {
-          var cubit = MainCubit.get(context);
+          var cubit = LanguageAndThemeCubit.get(context);
           return Directionality(
-            textDirection: cubit.isArabic ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: cubit.isArabic ? TextDirection.rtl : TextDirection
+                .ltr,
             child: MaterialApp(
               navigatorKey: navigatorKey,
               debugShowCheckedModeBanner: false,
               theme: lightTheme,
               darkTheme: darkTheme,
               themeMode: cubit.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-              locale: cubit.locale, // <-- هذا يتحكم بالـlocale
+              locale: cubit.locale,
+              // <-- هذا يتحكم بالـlocale
               supportedLocales: const [Locale('ar'), Locale('en')],
               localizationsDelegates: [
                 AppLocalizations.delegate,
@@ -86,7 +92,7 @@ class MyApp extends StatelessWidget {
                 GlobalWidgetsLocalizations.delegate,
                 GlobalCupertinoLocalizations.delegate,
               ],
-              home: startWidget,
+              home: MainScreen(),
             ),
           );
         },

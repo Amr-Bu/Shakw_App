@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shakwa/core/services/language_and_theme_cubit.dart';
 import 'package:shakwa/featuares/main_screen/components/confirm_logout.dart';
 
+import '../../../core/constance/app_localizations.dart';
 import '../../../core/constance/colors.dart';
 import '../../../core/network/local/cachHelper.dart';
 import '../controller/main_cubit.dart';
 
 class SettingsOverlay {
+
   static void show(BuildContext context) {
+
     final overlay = Overlay.of(context);
-    final mainCubit = context.read<MainCubit>();
+    //final mainCubit = context.read<MainCubit>();
     late OverlayEntry entry;
 
     entry = OverlayEntry(
@@ -21,10 +25,8 @@ class SettingsOverlay {
             Positioned(
               top: kToolbarHeight + 8,
               left: 8,
-              child: BlocProvider.value(
-                value: mainCubit,
-                child: _MenuCard(onClose: () => entry.remove()),
-              ),
+              child:  _MenuCard(onClose: () => entry.remove()),
+
             ),
           ],
         ),
@@ -43,9 +45,14 @@ class _MenuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizer = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
     return BlocBuilder<MainCubit, MainState>(
       builder: (context, state) {
         final cubit = MainCubit.get(context);
+        final lacubit = LanguageAndThemeCubit.get(context);
+
 
         return Material(
           color: Colors.transparent,
@@ -53,7 +60,7 @@ class _MenuCard extends StatelessWidget {
             width: 220,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: CacheHelper.getData(key: "isDarkMode")? myBlack : Colors.white,
+              color: lacubit.isDarkMode? myBlack : Colors.white,
               borderRadius: BorderRadius.circular(12),
               boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
             ),
@@ -65,11 +72,11 @@ class _MenuCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(cubit.translate(context, 'dark_mode')),
+                    Text(localizer.translate( 'dark_mode')),
                     Switch(
                       activeColor: myEmerald,
-                      value: cubit.isDarkMode,
-                      onChanged: cubit.changeMode,
+                      value: lacubit.isDarkMode,
+                      onChanged: lacubit.changeMode,
                     ),
                   ],
                 ),
@@ -78,11 +85,11 @@ class _MenuCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(cubit.translate(context, 'language') ,style: Theme.of(context).textTheme.bodyMedium,),
+                    Text(localizer.translate('language') ,style: Theme.of(context).textTheme.bodyMedium,),
                     Switch(
                       activeColor: myEmerald,
-                      value: cubit.isArabic,
-                      onChanged: (value) => cubit.changeLanguage(value),
+                      value: lacubit.isArabic,
+                      onChanged: (value) => lacubit.changeLanguage(value),
                     ),
                   ],
                 ),

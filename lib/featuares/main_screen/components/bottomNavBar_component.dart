@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shakwa/core/constance/colors.dart';
 import 'package:shakwa/featuares/main_screen/components/nav_bar_Item_component.dart';
 
+import '../../../core/constance/app_localizations.dart';
 import '../controller/main_cubit.dart';
 class BottomNavBarComponent extends StatelessWidget {
   const BottomNavBarComponent({super.key});
@@ -12,6 +13,8 @@ class BottomNavBarComponent extends StatelessWidget {
     return BlocBuilder<MainCubit, MainState>(
       builder: (context, state) {
         var cubit = MainCubit.get(context);
+        final localizer = AppLocalizations.of(context);
+        final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
         return Padding(
           padding: const EdgeInsets.all(5.0),
@@ -24,19 +27,19 @@ class BottomNavBarComponent extends StatelessWidget {
             child: Row(
               children: [
                 NavBarItemComponent(
-                  text:cubit.translate(context, "home"),
+                  text:localizer.translate( "home"),
                   icon: Icons.home_filled,
                   isSelected: cubit.currentIndex == 0,
                   onTap: () => cubit.ChangeBottom(0),
                 ),
                 NavBarItemComponent(
-                  text:cubit.translate(context, "complaints"),
+                  text:localizer.translate( "complaints"),
                   icon: Icons.book_rounded,
                   isSelected: cubit.currentIndex == 1,
                   onTap: () => cubit.ChangeBottom(1),
                 ),
                 NavBarItemComponent(
-                  text:cubit.translate(context, "track"),
+                  text:localizer.translate( "track"),
                   icon: Icons.search,
                   isSelected: cubit.currentIndex == 2,
                   onTap: () => cubit.ChangeBottom(2),
